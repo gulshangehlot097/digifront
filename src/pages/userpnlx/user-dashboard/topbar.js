@@ -73,21 +73,29 @@ export default function TopBar({ setActivePage, setIsMobileMenuOpen }) {
     fetchData();
   }, [fetchData]);
 
-  const logout = async () => {
+ const logout = async () => {
+  try {
     const response = await CallApi("/api/logout", "POST", "");
     if (response?.status) {
-      localStorage.removeItem("token");
-      window.dispatchEvent(new Event("auth-change"));
+      ["token", "username", "logintype", "userid", "type"].forEach((k) =>
+        localStorage.removeItem(k)
+      );
+
+ window.dispatchEvent(new Event("auth-change"));
       setIsDropdownOpen(false);
+
+      window.dispatchEvent(new Event("auth-change"));
+
+      const url = new URL(constant.WEBSITEURL);
+      url.searchParams.set("logout", "1");
+      router.push(url.toString());
+
       showSuccess(response.message);
-        const url = new URL("https://digibima.com/");
-        url.searchParams.set("logout", "1");
-        router.push(url.toString());
-
-        showSuccess(response.message);
     }
-  };
-
+  } catch (err) {
+    console.error("Logout failed:", err);
+  }
+};
   const markNotificationsRead = async (notificationId = null) => {
     try {
 

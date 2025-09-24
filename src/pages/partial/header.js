@@ -1,6 +1,6 @@
 "use client";
 import Image from "next/image";
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect, useCallback,useRef } from "react";
 import Modal from "@/components/modal";
 import {
   FaEnvelope,
@@ -29,40 +29,47 @@ export default function Header({ token, username, setUsername }) {
   const router = useRouter();
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
 
-  // Fetch notifications + username
-  const fetchData = useCallback(async () => {
-    setLoading(true);
-    setError("");
-    try {
-      const res = await CallApi(constant.API.USER.NOTIFICATION, "GET");
-      if (res?.status) {
-        const notifications = Array.isArray(res?.notification)
-          ? res.notification.map((n) => ({
-              id: n.notificationId ?? n.id,
-              message: n.message ?? "",
-              time: n.time ?? "",
-              vendor: n.vendor,
-              type: n.type,
-              read: Boolean(n.read ?? n.isRead ?? false),
-              isRead: Boolean(n.isRead ?? n.read ?? false),
-            }))
-          : [];
+// keep track across renders
+const hasFetchedNotificationsRef = useRef(false);
 
-        setData({
-          notifications,
-          userName:
-            typeof res?.user === "string" ? res.user : res?.user?.name ?? null,
-        });
-      } else {
-        setError("Failed to load notifications");
-      }
-    } catch (err) {
-      console.error(err);
-      setError("Something went wrong");
-    } finally {
-      setLoading(false);
+const fetchData = useCallback(async () => {
+  if (hasFetchedNotificationsRef.current) return; 
+  hasFetchedNotificationsRef.current = true;
+
+  setLoading(true);
+  setError("");
+
+  try {
+    const res = await CallApi(constant.API.USER.NOTIFICATION, "GET");
+    if (res?.status) {
+      const notifications = Array.isArray(res?.notification)
+        ? res.notification.map((n) => ({
+            id: n.notificationId ?? n.id,
+            message: n.message ?? "",
+            time: n.time ?? "",
+            vendor: n.vendor,
+            type: n.type,
+            read: Boolean(n.read ?? n.isRead ?? false),
+            isRead: Boolean(n.isRead ?? n.read ?? false),
+          }))
+        : [];
+
+      setData({
+        notifications,
+        userName:
+          typeof res?.user === "string" ? res.user : res?.user?.name ?? null,
+      });
+    } else {
+      setError("Failed to load notifications");
     }
-  }, []);
+  } catch (err) {
+    console.error(err);
+    setError("Something went wrong");
+  } finally {
+    setLoading(false);
+  }
+}, []); 
+
 
   useEffect(() => {
     fetchData();
@@ -103,25 +110,30 @@ export default function Header({ token, username, setUsername }) {
     (n) => !n?.isRead && !n?.read
   ).length;
 
-  const logout = async () => {
+ const logout = async () => {
+  try {
     const response = await CallApi("/api/logout", "POST", "");
-    if (response.status) {
-      localStorage.removeItem("token");
-      localStorage.removeItem("username");
-      localStorage.removeItem("logintype");
+    if (response?.status) {
+      ["token", "username", "logintype", "userid", "type"].forEach((k) =>
+        localStorage.removeItem(k)
+      );
 
       setUsername("");
       setLocalToken(null);
 
       window.dispatchEvent(new Event("auth-change"));
 
-          const url = new URL("https://digibima.com/");
-        url.searchParams.set("logout", "1");
-        router.push(url.toString());
+      const url = new URL(constant.WEBSITEURL);
+      url.searchParams.set("logout", "1");
+      router.push(url.toString());
 
-        showSuccess(response.message);
+      showSuccess(response.message);
     }
-  };
+  } catch (err) {
+    console.error("Logout failed:", err);
+  }
+};
+
   useEffect(() => {
     const syncAuth = () => {
       setLocalToken(localStorage.getItem("token"));

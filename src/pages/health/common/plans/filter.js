@@ -46,7 +46,7 @@ const FilterForm = ({
                   optionValue = opt.value;
                 } else if (item.name === "plantype") {
                   if (opt === "Base") optionValue = "1";
-                  else if (opt === "Port") optionValue = "2";
+                  // else if (opt === "Port") optionValue = "2";
                   else optionValue = "";
                 } else if (item.name === "tenure") {
                   optionValue = opt.replace(/\s*Years?$/, "");

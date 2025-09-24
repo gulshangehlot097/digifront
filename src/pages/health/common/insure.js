@@ -247,52 +247,52 @@ export default function InsurePage() {
     }
   };
 
-  useEffect(() => {
-    const handleLoad = () => {
-      const saved = localStorage.getItem("planType");
+  // useEffect(() => {
+  //   const handleLoad = () => {
+  //     const saved = localStorage.getItem("planType");
 
-      if (saved === "1" || saved === "2") {
-        setPlanType(saved);
-        setShowModal(false);
-      } else {
-        localStorage.removeItem("planType");
-        setShowModal(true);
-      }
-    };
-    window.addEventListener("load", handleLoad);
-    return () => window.removeEventListener("load", handleLoad);
-  }, []);
+  //     if (saved === "1" || saved === "2") {
+  //       setPlanType(saved);
+  //       setShowModal(false);
+  //     } else {
+  //       localStorage.removeItem("planType");
+  //       setShowModal(true);
+  //     }
+  //   };
+  //   window.addEventListener("load", handleLoad);
+  //   return () => window.removeEventListener("load", handleLoad);
+  // }, []);
 
-  const handleplanSubmit = async () => {
-    if (!planType) {
-      showError("Please select a plan type.");
-      return;
-    }
-    if (planType === "2" && !tenure) {
-      showError("Please select a Tenure.");
-      return;
-    }
-    try {
-      const response = await CallApi(constant.API.HEALTH.PLANTYPE, "POST", {
-        plantype: planType,
-        tenure: planType === "2" ? tenure : null,
-      });
-      if (response.status) {
-        showSuccess("Plan submitted successfully!");
-        localStorage.setItem("planType", response.plantype);
-        setShowModal(false);
-      } else {
-        showError(response.error || "Failed to submit plan. Please try again.");
-      }
-    } catch (err) {
-      console.error("API error:", err);
-      showError("Something went wrong. Please try again.");
-    }
-  };
+  // const handleplanSubmit = async () => {
+  //   if (!planType) {
+  //     showError("Please select a plan type.");
+  //     return;
+  //   }
+  //   if (planType === "2" && !tenure) {
+  //     showError("Please select a Tenure.");
+  //     return;
+  //   }
+  //   try {
+  //     const response = await CallApi(constant.API.HEALTH.PLANTYPE, "POST", {
+  //       plantype: planType,
+  //       tenure: planType === "2" ? tenure : null,
+  //     });
+  //     if (response.status) {
+  //       showSuccess("Plan submitted successfully!");
+  //       localStorage.setItem("planType", response.plantype);
+  //       setShowModal(false);
+  //     } else {
+  //       showError(response.error || "Failed to submit plan. Please try again.");
+  //     }
+  //   } catch (err) {
+  //     console.error("API error:", err);
+  //     showError("Something went wrong. Please try again.");
+  //   }
+  // };
 
   return (
     <>
-      {showModal ? (
+      {/* {showModal ? (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm">
           <div className="bg-white w-[90%] max-w-md rounded-2xl p-8 shadow-2xl animate-fadeIn">
             <h2 className="text-xl font-semibold mb-6 text-gray-800  border-b pb-3">
@@ -375,7 +375,7 @@ export default function InsurePage() {
             </div>
           </div>
         </div>
-      ) : (
+      ) : ( */}
         <div className="bgcolor px-4 py-10 min-h-screen flex items-center justify-center">
           <section
             id="slide3"
@@ -452,7 +452,7 @@ export default function InsurePage() {
             </div>
           </section>
         </div>
-      )}
+      {/* )} */}
     </>
   );
 }

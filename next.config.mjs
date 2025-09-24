@@ -6,11 +6,11 @@ const nextConfig = {
 
 
     images: {
-    domains: ["stage.digibima.com", "digibima.com", "cdn.digibima.com"],
+    domains: ["api.digibima.com", "digibima.com", "cdn.digibima.com"],
     remotePatterns: [
       {
         protocol: "https",
-        hostname: "stage.digibima.com",
+        hostname: "api.digibima.com",
         pathname: "/**",
       },
     ],
@@ -20,7 +20,7 @@ const nextConfig = {
       {
         
         source: "/api/:path*",
-        destination: "https://stage.digibima.com/api/:path*", // note /api here
+        destination: "https://api.digibima.com/api/:path*", // note /api here
       },
     ];
   },
