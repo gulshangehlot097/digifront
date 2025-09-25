@@ -4,7 +4,7 @@ const constant = {
   COOKIE: {
     HEADER: "@#$%^AZ##",
   },
-  WEBSITEURL: "https://digibima.com/",
+  WEBSITEURL: "http://digibima.com",
   BASE_URL: "https://api.digibima.com/public",
   ROUTES: {
     INDEX: "/",
